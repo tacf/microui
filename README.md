@@ -6,7 +6,7 @@ A *tiny*, portable, immediate-mode UI library written in ANSI C
 
 ## Features
 
-* Tiny: around `1100 sloc` of ANSI C
+* Tiny: around `1500 sloc` of ANSI C (Single header library)
 * Works within a fixed-sized memory region: no additional memory is allocated
 * Built-in controls: window, scrollable panel, button, slider, textbox, label,
   checkbox, wordwrapped text
@@ -14,10 +14,12 @@ A *tiny*, portable, immediate-mode UI library written in ANSI C
 * Designed to allow the user to easily add custom controls
 * Simple layout system
 
-### New Features
+### New Features 3.X
 
 * Single header library
 * Pre-made backend samples
+  * [Raylib](https://github.com/raysan5/raylib/)
+  * [Sokol](https://github.com/floooh/sokol)
 
 ## Example
 
@@ -68,19 +70,23 @@ one C file before including it:
 ## Backends
 
 Ready made renderer and input backends live in [`backends`](backends). Each one
-is enabled by its own define. (Only raylib for now)
+is enabled by its own define.
 
 | Backend | Header             | Define                           |
 |---------|--------------------|----------------------------------|
 | raylib  | `microui_raylib.h` | `MICROUI_RAYLIB_IMPLEMENTATION`  |
+| sokol   | `microui_sokol.h`  | `MICROUI_SOKOL_IMPLEMENTATION`   |
 
 ## Examples
 
 ```sh
 make raylib
+make sokol
 ```
 
-raylib is found through `pkg-config`.
+raylib is found through `pkg-config`. sokol is cloned into `build/` on
+first use, or point to a local copy with `make sokol SOKOL_DIR=/path/to/sokol`.
+The sokol example targets Linux with OpenGL.
 
 ## Notes
 
