@@ -19,6 +19,13 @@ main loop:
 ```
 
 ## Getting Started
+Define `MICROUI_IMPLEMENTATION` in exactly one C file before including the
+header:
+```c
+#define MICROUI_IMPLEMENTATION
+#include "microui.h"
+```
+
 Before use a `mu_Context` should be initialised:
 ```c
 mu_Context *ctx = malloc(sizeof(mu_Context));

@@ -1,3 +1,13 @@
+/*
+** Default font and icon atlas shared by the microui backends.
+** Include from implementation code only, after microui.h.
+*/
+
+#ifndef MICROUI_ATLAS_H
+#define MICROUI_ATLAS_H
+
+#include <string.h>
+
 
 enum { ATLAS_WHITE = MU_ICON_MAX, ATLAS_FONT };
 enum { ATLAS_WIDTH = 128, ATLAS_HEIGHT = 128 };
@@ -993,3 +1003,65 @@ static mu_Rect atlas[] = {
   [ ATLAS_FONT+127 ] = { 108, 51, 6, 17 },
 };
 
+
+
+/* source rect of a UTF-8 lead byte, zero sized for continuation bytes */
+static inline mu_Rect mu_atlas_glyph(char c) {
+  if ((c & 0xc0) == 0x80) { return mu_rect(0, 0, 0, 0); }
+  return atlas[ATLAS_FONT + mu_min((unsigned char) c, 127)];
+}
+
+
+static inline int mu_atlas_text_width(mu_Font font, const char *text, int len) {
+  int res = 0;
+  (void) font;
+  if (len == -1) { len = strlen(text); }
+  for (const char *p = text; *p && len--; p++) { res += mu_atlas_glyph(*p).w; }
+  return res;
+}
+
+
+static inline int mu_atlas_text_height(mu_Font font) {
+  (void) font;
+  return 18;
+}
+
+
+/* expand the alpha atlas into white RGBA pixels */
+static inline void mu_atlas_rgba(unsigned char *out) {
+  for (int i = 0; i < ATLAS_WIDTH * ATLAS_HEIGHT; i++) {
+    out[i * 4 + 0] = out[i * 4 + 1] = out[i * 4 + 2] = 255;
+    out[i * 4 + 3] = atlas_texture[i];
+  }
+}
+
+
+/* mu_input_text() that drops text instead of asserting when the buffer is full */
+static inline void mu_atlas_input_text(mu_Context *ctx, const char *text) {
+  if (strlen(ctx->input_text) + strlen(text) < sizeof(ctx->input_text)) {
+    mu_input_text(ctx, text);
+  }
+}
+
+
+static inline void mu_atlas_input_codepoint(mu_Context *ctx, unsigned int cp) {
+  char s[5] = { 0 };
+  if (cp < 0x80) {
+    s[0] = cp;
+  } else if (cp < 0x800) {
+    s[0] = 0xc0 | (cp >> 6);
+    s[1] = 0x80 | (cp & 0x3f);
+  } else if (cp < 0x10000) {
+    s[0] = 0xe0 | (cp >> 12);
+    s[1] = 0x80 | ((cp >> 6) & 0x3f);
+    s[2] = 0x80 | (cp & 0x3f);
+  } else {
+    s[0] = 0xf0 | (cp >> 18);
+    s[1] = 0x80 | ((cp >> 12) & 0x3f);
+    s[2] = 0x80 | ((cp >> 6) & 0x3f);
+    s[3] = 0x80 | (cp & 0x3f);
+  }
+  mu_atlas_input_text(ctx, s);
+}
+
+#endif /* MICROUI_ATLAS_H */
