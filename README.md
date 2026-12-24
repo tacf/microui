@@ -88,6 +88,20 @@ raylib is found through `pkg-config`. sokol is cloned into `build/` on
 first use, or point to a local copy with `make sokol SOKOL_DIR=/path/to/sokol`.
 The sokol example targets Linux with OpenGL.
 
+## C3 Specific Build (for migration testing) 
+
+Parts of the library are also available in [C3](https://c3-lang.org). Add `C3=1`
+to use them in the examples:
+
+```sh
+make raylib C3=1
+make c3-test
+```
+
+The compiler is fetched into `build/` on first use, or point to a local copy
+with `C3C=/path/to/c3c`. See [`doc/c3-migration.md`](doc/c3-migration.md) for the
+migration guide.
+
 ## Notes
 
 The library expects the user to provide input and handle the resultant drawing

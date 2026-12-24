@@ -405,6 +405,16 @@ mu_Color mu_color(int r, int g, int b, int a) {
 }
 
 
+#ifdef MICROUI_C3
+/* implemented in c3/geometry.c3 */
+mu_Rect mu_expand_rect(mu_Rect rect, int n);
+mu_Rect mu_intersect_rects(mu_Rect r1, mu_Rect r2);
+int mu_rect_overlaps_vec2(mu_Rect r, mu_Vec2 p);
+#define expand_rect         mu_expand_rect
+#define intersect_rects     mu_intersect_rects
+#define rect_overlaps_vec2  mu_rect_overlaps_vec2
+#else
+
 static mu_Rect expand_rect(mu_Rect rect, int n) {
   return mu_rect(rect.x - n, rect.y - n, rect.w + n * 2, rect.h + n * 2);
 }
@@ -424,6 +434,8 @@ static mu_Rect intersect_rects(mu_Rect r1, mu_Rect r2) {
 static int rect_overlaps_vec2(mu_Rect r, mu_Vec2 p) {
   return p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h;
 }
+
+#endif /* MICROUI_C3 */
 
 
 static void draw_frame(mu_Context *ctx, mu_Rect rect, int colorid) {
@@ -1524,6 +1536,11 @@ void mu_end_panel(mu_Context *ctx) {
 #undef pop
 #undef HASH_INITIAL
 #undef scrollbar
+#ifdef MICROUI_C3
+#undef expand_rect
+#undef intersect_rects
+#undef rect_overlaps_vec2
+#endif
 
 
 #endif /* MICROUI_IMPLEMENTATION */
