@@ -33,7 +33,7 @@
 #ifndef MICROUI_H
 #define MICROUI_H
 
-#define MU_VERSION "3.00"
+#define MU_VERSION "3.01"
 
 #ifdef __cplusplus
 extern "C" {
