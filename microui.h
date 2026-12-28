@@ -219,7 +219,8 @@ struct mu_Context {
   char number_edit_buf[MU_MAX_FMT];
   mu_Id number_edit;
   /* stacks */
-  mu_stack(char, MU_COMMANDLIST_SIZE) command_list;
+  /* void* for alignment. check test/command_alignment.c for more details. */
+  mu_stack(void*, MU_COMMANDLIST_SIZE / sizeof(void*)) command_list;
   mu_stack(mu_Container*, MU_ROOTLIST_SIZE) root_list;
   mu_stack(mu_Container*, MU_CONTAINERSTACK_SIZE) container_stack;
   mu_stack(mu_Rect, MU_CLIPSTACK_SIZE) clip_stack;
@@ -737,10 +738,12 @@ void mu_input_text(mu_Context *ctx, const char *text) {
 
 mu_Command* mu_push_command(mu_Context *ctx, int type, int size) {
   mu_Command *cmd = (mu_Command*) (ctx->command_list.items + ctx->command_list.idx);
-  expect(ctx->command_list.idx + size < MU_COMMANDLIST_SIZE);
+  /* number of items needed, rounded up so that the next command is aligned */
+  int count = (size + sizeof(void*) - 1) / sizeof(void*);
+  expect(ctx->command_list.idx + count < (int) (MU_COMMANDLIST_SIZE / sizeof(void*)));
   cmd->base.type = type;
-  cmd->base.size = size;
-  ctx->command_list.idx += size;
+  cmd->base.size = count * sizeof(void*);
+  ctx->command_list.idx += count;
   return cmd;
 }
 
@@ -751,7 +754,7 @@ int mu_next_command(mu_Context *ctx, mu_Command **cmd) {
   } else {
     *cmd = (mu_Command*) ctx->command_list.items;
   }
-  while ((char*) *cmd != ctx->command_list.items + ctx->command_list.idx) {
+  while (*cmd != (mu_Command*) (ctx->command_list.items + ctx->command_list.idx)) {
     if ((*cmd)->type != MU_COMMAND_JUMP) { return 1; }
     *cmd = (*cmd)->jump.dst;
   }
