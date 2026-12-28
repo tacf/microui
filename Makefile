@@ -1,5 +1,6 @@
 # make raylib | sokol    build and run one example
 # make all               build every example
+# make test              check the command list alignment
 
 CC ?= cc
 CFLAGS ?= -std=c11 -Wall -O2 -g
@@ -11,7 +12,7 @@ SOKOL_REV := 09558a10
 SOKOL_LIBS := -lGL -lX11 -lXi -lXcursor -ldl -lpthread -lm
 SOKOL_DEFS := -DSOKOL_GLCORE -D_GNU_SOURCE
 
-.PHONY: all raylib sokol clean
+.PHONY: all raylib sokol test clean
 
 all: build/raylib build/sokol-demo
 
@@ -20,6 +21,13 @@ raylib: build/raylib
 
 sokol: build/sokol-demo
 	./$<
+
+test: build/command-alignment
+	./$<
+
+build/command-alignment: tests/command_alignment.c microui.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) -fsanitize=undefined $(INCLUDES) $< -o $@
 
 build/raylib: examples/raylib.c backends/microui_raylib.h $(COMMON)
 	@mkdir -p build
@@ -34,4 +42,4 @@ build/sokol:
 	git -C $@ checkout -q $(SOKOL_REV)
 
 clean:
-	rm -rf build/raylib build/sokol-demo
+	rm -rf build/raylib build/sokol-demo build/command-alignment
