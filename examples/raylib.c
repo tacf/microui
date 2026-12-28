@@ -1,10 +1,10 @@
 #include <stdlib.h>
 
 #define MICROUI_IMPLEMENTATION
-#include "microui.h"
+#include "../microui.h"
 #define MICROUI_RAYLIB_IMPLEMENTATION
-#include "microui_raylib.h"
 #include "demo.h"
+#include "microui_raylib.h"
 
 
 int main(void) {
@@ -23,7 +23,7 @@ int main(void) {
     process_frame(ctx);
 
     BeginDrawing();
-    ClearBackground((Color) { bg[0], bg[1], bg[2], 255 });
+    ClearBackground((Color){ bg[0], bg[1], bg[2], 255 });
     mu_raylib_render(ctx);
     EndDrawing();
   }
